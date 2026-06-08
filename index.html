@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeZone — Protocolo de Recrutamento</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow:wght@300;400;500;600;700&display=swap');
+  :root{--azul:#1E90FF;--cyan:#00E5FF;--red:#ef5350;--gold:#FFB800;--grn:#4CAF50;--bg:#070d1a;--card:#0d1a29;--card2:#0b1623;--line:#1a2540;--line2:#243050;--text:#c2cfdc;--mut:#5a7088;--white:#fff}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);font-family:'Barlow',sans-serif;color:var(--text);min-height:100vh;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(30,144,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(30,144,255,.025) 1px,transparent 1px);background-size:46px 46px;pointer-events:none;z-index:0}
+
+  /* SIDEBAR */
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:236px;background:#060b16;border-right:1px solid var(--line);z-index:100;display:flex;flex-direction:column;overflow-y:auto}
+  .sb-logo{padding:24px 20px 18px;border-bottom:1px solid var(--line)}
+  .sb-logo .org{font-family:'Rajdhani';font-size:10px;font-weight:700;letter-spacing:4px;color:var(--mut);text-transform:uppercase}
+  .sb-logo .title{font-family:'Rajdhani';font-size:19px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:1px;line-height:1.05;margin-top:3px}
+  .sb-logo .title span{color:var(--azul)}
+  .sb-logo .badge{margin-top:9px;display:inline-block;padding:3px 9px;background:rgba(30,144,255,.1);border:1px solid rgba(30,144,255,.3);border-radius:3px;font-size:9px;font-weight:700;letter-spacing:2px;color:var(--azul);text-transform:uppercase}
+  .sb-sec{padding:14px 0 6px}
+  .sb-label{padding:0 20px 8px;font-size:9px;font-weight:700;letter-spacing:3px;color:var(--mut);text-transform:uppercase}
+  .nav{display:flex;align-items:center;gap:11px;padding:9px 20px;cursor:pointer;border-left:2px solid transparent;font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.3px;transition:.15s}
+  .nav:hover{color:var(--text);background:rgba(30,144,255,.05);border-left-color:var(--line2)}
+  .nav.active{color:var(--cyan);background:rgba(0,229,255,.07);border-left-color:var(--cyan)}
+  .nav .n{font-family:'Rajdhani';font-weight:700;font-size:11px;width:18px;text-align:center;flex-shrink:0;opacity:.7}
+  .sb-foot{margin-top:auto;padding:16px 20px;border-top:1px solid var(--line);font-size:10px;color:var(--mut);letter-spacing:1px}
+
+  .main{margin-left:236px;position:relative;z-index:1}
+  .topbar{padding:18px 40px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:rgba(7,13,26,.85);backdrop-filter:blur(8px);position:sticky;top:0;z-index:50}
+  .tb-title{font-family:'Rajdhani';font-size:13px;font-weight:700;letter-spacing:4px;color:var(--mut);text-transform:uppercase}
+  .tb-title span{color:var(--azul)}
+  .tb-right{font-size:11px;color:var(--mut);letter-spacing:1px}
+  .content{padding:38px 40px;max-width:920px}
+
+  .section{display:none;animation:fade .3s ease}.section.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .ph{margin-bottom:26px}
+  .ph .tag{font-size:10px;font-weight:700;letter-spacing:4px;color:var(--azul);text-transform:uppercase;margin-bottom:7px}
+  .ph h2{font-family:'Rajdhani';font-size:clamp(24px,4vw,34px);font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:1px;line-height:1}
+  .ph h2 span{color:var(--azul)}
+  .ph p{margin-top:9px;font-size:13.5px;color:var(--mut);line-height:1.6;max-width:620px}
+  .hr{height:1px;background:linear-gradient(90deg,var(--azul),transparent);margin:18px 0 26px;opacity:.4}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px;margin-bottom:15px}
+  .card.b{border-top:2px solid var(--azul)}.card.c{border-top:2px solid var(--cyan)}.card.r{border-top:2px solid var(--red)}.card.g{border-top:2px solid var(--gold)}.card.gr{border-top:2px solid var(--grn)}
+  .card-label{font-size:10px;font-weight:700;letter-spacing:3px;color:var(--mut);text-transform:uppercase;margin-bottom:10px}
+  .card-title{font-family:'Rajdhani';font-size:18px;font-weight:700;color:var(--white);letter-spacing:.5px;margin-bottom:12px}
+  p.tx{font-size:13px;line-height:1.65;color:var(--text);margin-bottom:8px}
+  p.tx b{color:var(--white)}
+
+  /* stat row */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;text-align:center}
+  .stat .v{font-family:'Rajdhani';font-weight:700;font-size:28px;color:var(--azul)}
+  .stat .l{font-size:11px;color:var(--mut);margin-top:3px;letter-spacing:.5px}
+
+  /* flow */
+  .flow{display:flex;flex-direction:column}
+  .fstep{display:flex;gap:15px;position:relative}
+  .fstep:not(:last-child)::before{content:'';position:absolute;left:15px;top:34px;bottom:-4px;width:1px;background:linear-gradient(var(--azul),transparent);opacity:.3}
+  .fnum{width:31px;height:31px;border:1px solid var(--azul);border-radius:3px;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani';font-weight:700;font-size:14px;color:var(--azul);flex-shrink:0;background:rgba(30,144,255,.08)}
+  .fbody{padding-bottom:18px;flex:1}
+  .ftit{font-family:'Rajdhani';font-size:15px;font-weight:700;color:var(--white);letter-spacing:.5px;margin-bottom:3px}
+  .fdesc{font-size:12.5px;color:var(--mut);line-height:1.55}
+
+  /* division cards */
+  .divs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .divcard{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+  .divletter{width:38px;height:38px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'Rajdhani';font-weight:700;font-size:18px;flex-shrink:0;color:#070d1a}
+  .dl-c{background:var(--mut)}.dl-a{background:var(--azul)}.dl-p{background:var(--cyan)}.dl-t{background:var(--gold)}
+  .divcard h4{font-family:'Rajdhani';font-weight:700;font-size:14px;color:var(--white);letter-spacing:.5px}
+  .divcard .price{font-size:11px;color:var(--azul);font-weight:600}
+  .divcard p{font-size:11.5px;color:var(--mut);line-height:1.5;margin-top:5px}
+
+  /* list */
+  ul.k{list-style:none}
+  ul.k li{font-size:12.5px;color:var(--text);line-height:1.6;padding-left:18px;position:relative;margin-bottom:7px}
+  ul.k li:before{content:"›";color:var(--azul);position:absolute;left:0;font-weight:700}
+  ul.k li b{color:var(--white)}
+  ul.red li:before{content:"×";color:var(--red)}
+
+  /* rubric */
+  .rubric{margin-bottom:14px}
+  .rubric h4{font-family:'Rajdhani';font-weight:700;font-size:14px;color:var(--white);margin-bottom:8px;letter-spacing:.5px}
+  .rrow{display:flex;gap:10px;font-size:12px;padding:5px 0;border-bottom:1px solid #16273a}
+  .rscore{font-family:'Rajdhani';font-weight:700;color:var(--azul);width:18px;flex-shrink:0}
+  .rdesc{color:var(--mut)}
+
+  /* message box */
+  .msg{background:#05101e;border:1px solid var(--line2);border-left:3px solid var(--cyan);border-radius:3px;padding:15px 17px;margin:10px 0;font-size:12.5px;line-height:1.75;color:var(--text);white-space:pre-wrap;position:relative;font-family:'Barlow'}
+  .msg.blue{border-left-color:var(--azul)}.msg.red{border-left-color:var(--red)}.msg.gold{border-left-color:var(--gold)}.msg.grn{border-left-color:var(--grn)}.msg.mut{border-left-color:var(--mut)}
+  .msg-label{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--mut);margin-bottom:9px}
+  .copy{position:absolute;top:10px;right:10px;background:rgba(30,144,255,.12);border:1px solid rgba(30,144,255,.35);color:var(--azul);font-family:'Rajdhani';font-weight:700;font-size:10px;letter-spacing:1px;padding:4px 10px;border-radius:3px;cursor:pointer}
+  .copy:hover{background:rgba(30,144,255,.25)}
+
+  /* tryout interactive */
+  .ti-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .ti-field label{display:block;font-family:'Rajdhani';font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--azul);margin-bottom:5px}
+  .ti-field input,.ti-field select,.ti-field textarea{width:100%;background:#05101e;border:1px solid var(--line);color:var(--white);font-family:'Barlow';font-size:13px;padding:9px 11px;border-radius:5px;outline:none}
+  .ti-field input:focus,.ti-field select:focus,.ti-field textarea:focus{border-color:var(--azul)}
+  .crit{margin-bottom:13px}
+  .crit-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+  .crit-name{font-family:'Rajdhani';font-weight:700;font-size:13px;color:var(--white);letter-spacing:.5px}
+  .crit-val{font-family:'Rajdhani';font-weight:700;font-size:13px;color:var(--azul)}
+  .crit-desc{font-size:11px;color:var(--mut);margin-bottom:7px;line-height:1.4}
+  .dots{display:flex;gap:6px}
+  .dot{flex:1;height:30px;border:1px solid var(--line2);border-radius:4px;background:#05101e;color:var(--mut);font-family:'Rajdhani';font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.12s}
+  .dot:hover{border-color:var(--azul)}
+  .dot.on{background:var(--azul);color:#070d1a;border-color:var(--azul)}
+  .redflags{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .rf{display:flex;gap:9px;align-items:flex-start;font-size:11.5px;color:var(--text);cursor:pointer;padding:6px 0}
+  .rf input{margin-top:2px;accent-color:var(--red)}
+  .result-box{background:linear-gradient(135deg,#0a1828,#0d2036);border:1px solid var(--azul);border-radius:8px;padding:18px;margin-top:16px;text-align:center}
+  .result-total{font-family:'Rajdhani';font-weight:700;font-size:42px;color:var(--azul);line-height:1}
+  .result-total small{font-size:14px;color:var(--mut)}
+  .tbar{height:8px;background:#05101e;border-radius:6px;overflow:hidden;margin:12px 0;border:1px solid var(--line)}
+  .tbar-fill{height:100%;background:linear-gradient(90deg,#0a3d6b,var(--azul),var(--cyan));width:0;transition:.3s}
+  .sugg{font-family:'Rajdhani';font-weight:700;font-size:20px;letter-spacing:1px;margin-top:6px}
+  .rf-warn{color:var(--red);font-size:12px;font-weight:600;margin-top:8px;display:none}
+  .btn{font-family:'Rajdhani';font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:6px;padding:11px 22px;cursor:pointer;margin-top:14px;margin-right:8px}
+  .btn-p{background:linear-gradient(135deg,#003b99,var(--azul));color:#fff}
+  .btn-s{background:transparent;color:var(--mut);border:1px solid var(--line2)}
+  .report-out{background:#05101e;border:1px solid var(--line2);border-radius:5px;padding:15px;margin-top:14px;font-size:12px;white-space:pre-wrap;color:var(--text);display:none;font-family:'Barlow';line-height:1.6}
+
+  /* onboarding */
+  .ob{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #16273a}
+  .ob input{margin-top:3px;accent-color:var(--azul);width:16px;height:16px}
+  .ob .obt{font-size:13px;color:var(--text)}.ob .obt b{color:var(--white)}
+
+  @media(max-width:820px){.sidebar{display:none}.main{margin-left:0}.divs,.ti-grid,.redflags{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="org">SafeZone Esports</div>
+    <div class="title">Protocolo de<br><span>Recrutamento</span></div>
+    <span class="badge">V1.0 · 2026</span>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-label">Visão Geral</div>
+    <div class="nav active" onclick="show('overview',this)"><span class="n">00</span>Overview</div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-label">Protocolo</div>
+    <div class="nav" onclick="show('captacao',this)"><span class="n">01</span>Captação</div>
+    <div class="nav" onclick="show('coleta',this)"><span class="n">02</span>Coleta de Infos</div>
+    <div class="nav" onclick="show('avaliacao',this)"><span class="n">03</span>Guia de Avaliação</div>
+    <div class="nav" onclick="show('ficha',this)"><span class="n">04</span>Ficha de Tryout</div>
+    <div class="nav" onclick="show('conversa',this)"><span class="n">05</span>Conversa Final</div>
+    <div class="nav" onclick="show('onboarding',this)"><span class="n">06</span>Onboarding</div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-label">Mensagens</div>
+    <div class="nav" onclick="show('m-recrut',this)"><span class="n">A</span>Recrutamento</div>
+    <div class="nav" onclick="show('m-interesse',this)"><span class="n">B</span>Resposta a Interesse</div>
+    <div class="nav" onclick="show('m-agendar',this)"><span class="n">C</span>Agendar Teste</div>
+    <div class="nav" onclick="show('m-result',this)"><span class="n">D</span>Resultados</div>
+    <div class="nav" onclick="show('m-planos',this)"><span class="n">E</span>Planos & Mensalidade</div>
+  </div>
+  <div class="sb-foot">safezoneesports.com.br</div>
+</aside>
+
+<div class="main">
+  <div class="topbar"><div class="tb-title">PROTOCOLO <span>SAFEZONE</span></div><div class="tb-right">Valorant BR · Documento interno de staff</div></div>
+  <div class="content">
+
+  <!-- OVERVIEW -->
+  <section class="section active" id="section-overview">
+    <div class="ph"><div class="tag">Visão Geral</div><h2>Protocolo <span>SafeZone</span></h2><p>Guia completo de recrutamento da organização — do primeiro contato até a aprovação oficial. Use esta ferramenta durante os testes para padronizar a avaliação entre toda a staff.</p></div>
+    <div class="stats">
+      <div class="stat"><div class="v">4</div><div class="l">Canais de captação</div></div>
+      <div class="stat"><div class="v">5</div><div class="l">Critérios de avaliação</div></div>
+      <div class="stat"><div class="v">4</div><div class="l">Divisões</div></div>
+    </div>
+    <div class="card b">
+      <div class="card-label">Fluxo do Processo</div>
+      <div class="card-title">Do interesse ao ingresso</div>
+      <div class="flow">
+        <div class="fstep"><div class="fnum">1</div><div class="fbody"><div class="ftit">Captação</div><div class="fdesc">Discord / in-game / servidores BR</div></div></div>
+        <div class="fstep"><div class="fnum">2</div><div class="fbody"><div class="ftit">Coleta</div><div class="fdesc">Infos + tracker</div></div></div>
+        <div class="fstep"><div class="fnum">3</div><div class="fbody"><div class="ftit">Análise pré-teste</div><div class="fdesc">Leitura do tracker antes de marcar</div></div></div>
+        <div class="fstep"><div class="fnum">4</div><div class="fbody"><div class="ftit">Teste</div><div class="fdesc">Frenético + Mata-mata com call + Questionário</div></div></div>
+        <div class="fstep"><div class="fnum">5</div><div class="fbody"><div class="ftit">Conversa final</div><div class="fdesc">Se a jogabilidade agradou</div></div></div>
+        <div class="fstep"><div class="fnum">6</div><div class="fbody"><div class="ftit">Veredicto + Onboarding</div><div class="fdesc">Alocação na divisão + entrada</div></div></div>
+      </div>
+    </div>
+    <div class="card c">
+      <div class="card-label">Estrutura Competitiva</div>
+      <div class="card-title">Divisões da SafeZone</div>
+      <div class="divs">
+        <div class="divcard"><div class="divletter dl-c">C</div><div><h4>Comunidade</h4><span class="price">Gratuito</span><p>Acesso ao servidor, sorteios, eventos e tryouts. Funil de entrada, sem coaching. Pra quem quer conhecer antes de se comprometer.</p></div></div>
+        <div class="divcard"><div class="divletter dl-a">A</div><div><h4>Academy</h4><span class="price">R$30/mês</span><p>A escola. Por dentro: <b>Rising → Alpha → Omega</b>. Coach, treinos, acompanhamento individual e rota pro Prime.</p></div></div>
+        <div class="divcard"><div class="divletter dl-p">P</div><div><h4>Prime</h4><span class="price">R$30/mês</span><p>Time principal. Scrims, campeonatos oficiais, VOD review, ranking interno e porta pra SafeZone Talent.</p></div></div>
+        <div class="divcard"><div class="divletter dl-t">T</div><div><h4>Talent</h4><span class="price">Convite interno</span><p>Gerenciamento de carreira. Jogadores de destaque recebem acompanhamento, mídia kit e busca por organizações maiores.</p></div></div>
+      </div>
+      <p class="tx" style="margin-top:12px;color:var(--mut);font-size:11.5px"><b>Nota:</b> Comunidade e Academy/Prime são níveis de acesso. Rising / Alpha / Omega são as divisões internas da Academy, definidas por desempenho — o aluno não escolhe, é alocado.</p>
+    </div>
+  </section>
+
+  <!-- CAPTAÇÃO -->
+  <section class="section" id="section-captacao">
+    <div class="ph"><div class="tag">Etapa 01</div><h2>Captação de <span>Jogadores</span></h2><p>Onde e como encontrar candidatos para a SafeZone.</p></div>
+    <div class="card b"><div class="card-label">Onde Recrutar</div>
+      <ul class="k">
+        <li><b>Canal "Procuro Time" do Discord</b> — abordar quem postou interesse. Quanto mais rápido após o post, maior a conversão; posts com +24h já esfriaram.</li>
+        <li><b>Chat in-game (ranked)</b> — colar a mensagem no chat de todos no início ou fim da partida. Dobra o alcance sem esforço.</li>
+        <li><b>Servidores de Valorant BR</b> — postar nos canais de recrutamento com a proposta completa da org.</li>
+        <li><b>Abordagem por performance</b> — jogar junto, identificar quem se destaca e adicionar no fim da partida.</li>
+      </ul>
+    </div>
+    <div class="card c"><div class="card-label">Mensagem — Chat In-Game</div>
+      <div class="msg blue"><button class="copy" onclick="cp(this)">COPIAR</button>SafeZone Esports recrutando | Academy e Prime | Qualquer elo | Coach, treinos e aulas todos os dias e time estruturado | Me add pra info | safezoneesports.com.br</div>
+      <p class="tx" style="color:var(--gold);font-size:11.5px">Atenção: teste o tamanho antes — o chat do Valorant tem limite de caractere. Se cortar, remova "e time estruturado".</p>
+    </div>
+  </section>
+
+  <!-- COLETA -->
+  <section class="section" id="section-coleta">
+    <div class="ph"><div class="tag">Etapa 02</div><h2>Coleta de <span>Informações</span></h2><p>O que pedir antes de marcar o teste. Com o tracker em mãos, você chega na avaliação já sabendo o nível do candidato.</p></div>
+    <div class="card b"><div class="card-label">Dados Obrigatórios</div>
+      <ul class="k">
+        <li><b>Nick completo com #tag</b> — ex: Kaiser#asyz</li>
+        <li><b>Elo atual + pico histórico</b> — o atual pode estar em queda; o pico revela o teto real</li>
+        <li><b>Função principal + secundária</b> — saber se faz flex</li>
+        <li><b>Top 3 agentes</b> — importante pra controladores e iniciadores</li>
+        <li><b>Link do tracker.gg</b> — perfil competitivo completo</li>
+        <li><b>Disponibilidade</b> — dias e horários livres na semana</li>
+        <li><b>Idade e cidade/estado</b> — fuso e maturidade</li>
+        <li><b>Discord</b> — pra entrada no servidor após aprovação</li>
+        <li><b>Experiência em times anteriores</b> — histórico competitivo</li>
+      </ul>
+    </div>
+    <div class="card c"><div class="card-label">Análise Pré-Teste — O Que Ver no Tracker</div>
+      <ul class="k">
+        <li><b>Elo atual bate com o pico?</b> Pico Diamante e está em Prata = queda de forma, desmotivação ou problema real. Investigar no teste.</li>
+        <li><b>WR com os agentes que diz ser main é positiva?</b> Diz que joga de Omen mas tem 38% WR = inconsistência a investigar.</li>
+        <li><b>HS% acima de 18%?</b> Duelistas ideal 22%+; controladores/suporte 18%+. Abaixo disso = mira no corpo por hábito, problema técnico pro coach.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- AVALIAÇÃO -->
+  <section class="section" id="section-avaliacao">
+    <div class="ph"><div class="tag">Etapa 03</div><h2>Guia de <span>Avaliação</span></h2><p>O que observar durante o teste. Como pontuar cada critério de 1 a 5. Toda a staff avalia com a mesma régua.</p></div>
+    <div class="card b"><div class="card-label">3 Fases do Teste</div>
+      <div class="flow">
+        <div class="fstep"><div class="fnum">1</div><div class="fbody"><div class="ftit">Frenético — 15 min</div><div class="fdesc">Mecânica pura: mira, movimentação, crosshair placement, consistência nos duelos. Grupos de até 3 por sessão. Foco 100% no fundamento.</div></div></div>
+        <div class="fstep"><div class="fnum">2</div><div class="fbody"><div class="ftit">Mata-mata com call obrigatória — 5x5 ou 3x3</div><div class="fdesc">Equipes montadas pela staff. Comunicação obrigatória. O foco não é eliminação — é como joga em equipe: calls, liderança, decisão e adaptação.</div></div></div>
+        <div class="fstep"><div class="fnum">3</div><div class="fbody"><div class="ftit">Questionário online</div><div class="fdesc">O candidato responde o questionário de conhecimento e mentalidade. Enviar o link: safezonequest.vercel.app. O resultado entra no veredicto final.</div></div></div>
+      </div>
+    </div>
+    <div class="card c"><div class="card-label">Critérios — Nota de 1 a 5</div>
+      <div class="rubric"><h4>Mecânica & Mira</h4>
+        <div class="rrow"><span class="rscore">1</span><span class="rdesc">Erra duelos fáceis, crosshair no chão, morre sem reagir</span></div>
+        <div class="rrow"><span class="rscore">3</span><span class="rdesc">Acerta o que deveria no elo dele, nada surpreendente</span></div>
+        <div class="rrow"><span class="rscore">5</span><span class="rdesc">Mira claramente acima do elo, mecânica que chama atenção</span></div>
+      </div>
+      <div class="rubric"><h4>Visão de Jogo</h4>
+        <div class="rrow"><span class="rscore">1</span><span class="rdesc">Vai pra lugares errados, morre sozinho, sem leitura</span></div>
+        <div class="rrow"><span class="rscore">3</span><span class="rdesc">Joga no automático, não erra grave mas não lê o jogo</span></div>
+        <div class="rrow"><span class="rscore">5</span><span class="rdesc">Lê o round antes de acontecer, posicionamento sempre certo</span></div>
+      </div>
+      <div class="rubric"><h4>Comunicação</h4>
+        <div class="rrow"><span class="rscore">1</span><span class="rdesc">Não fala nada, ou fala besteira / tilt / ruído</span></div>
+        <div class="rrow"><span class="rscore">3</span><span class="rdesc">Comunica o básico, dá as calls obrigatórias</span></div>
+        <div class="rrow"><span class="rscore">5</span><span class="rdesc">Comanda o round, informa tudo, eleva o nível da equipe</span></div>
+      </div>
+      <div class="rubric"><h4>Domínio da Função</h4>
+        <div class="rrow"><span class="rscore">1</span><span class="rdesc">Não sabe usar os agentes da função, util desperdiçada</span></div>
+        <div class="rrow"><span class="rscore">3</span><span class="rdesc">Executa o papel sem se destacar, faz o mínimo</span></div>
+        <div class="rrow"><span class="rscore">5</span><span class="rdesc">Domina a função, muda rounds com util, nível acima do elo</span></div>
+      </div>
+      <div class="rubric"><h4>Atitude & Comprometimento</h4>
+        <div class="rrow"><span class="rscore">1</span><span class="rdesc">Tilt, arrogante, reclama dos outros, comportamento problemático</span></div>
+        <div class="rrow"><span class="rscore">3</span><span class="rdesc">Neutro, não atrapalha, mas não demonstra vontade real</span></div>
+        <div class="rrow"><span class="rscore">5</span><span class="rdesc">Atitude exemplar, pergunta, quer melhorar, já parece do time</span></div>
+      </div>
+    </div>
+    <div class="card r"><div class="card-label" style="color:var(--red)">Red Flags — Eliminar Imediatamente</div>
+      <ul class="k red">
+        <li>Usa toda a util no eco round sem necessidade</li>
+        <li>Smokeia pra si mesmo, não pro time</li>
+        <li>Morre sozinho em posição avançada sem razão clara</li>
+        <li>Silêncio total na call durante o teste</li>
+        <li>Chat tóxico ou demora a voltar ao foco após erros</li>
+        <li>Não aceita feedback ou culpa o time por tudo</li>
+        <li>Perguntas que mostram que não pesquisou nada sobre a SafeZone</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FICHA -->
+  <section class="section" id="section-ficha">
+    <div class="ph"><div class="tag">Etapa 04 — Ferramenta</div><h2>Ficha de <span>Tryout</span></h2><p>Preencha durante ou logo após o teste. O sistema calcula a pontuação e sugere a divisão automaticamente.</p></div>
+    <div class="card b">
+      <div class="card-label">Dados do Candidato</div>
+      <div class="ti-grid">
+        <div class="ti-field"><label>Nick completo</label><input id="c-nick" placeholder="Nick#tag"></div>
+        <div class="ti-field"><label>Elo atual</label><select id="c-elo"><option value="">Selecionar</option><option>Ferro</option><option>Bronze</option><option>Prata</option><option>Ouro</option><option>Platina</option><option>Diamante</option><option>Ascendente</option><option>Imortal</option><option>Radiante</option></select></div>
+        <div class="ti-field"><label>Função</label><select id="c-func"><option value="">Selecionar</option><option>Duelista</option><option>Iniciador</option><option>Controlador</option><option>Sentinela</option><option>Flex</option></select></div>
+        <div class="ti-field"><label>Avaliado por</label><input id="c-aval" placeholder="Nome do avaliador"></div>
+      </div>
+    </div>
+    <div class="card c">
+      <div class="card-label">Avaliação — 1 a 5 por critério</div>
+      <div id="crit-wrap"></div>
+    </div>
+    <div class="card r">
+      <div class="card-label" style="color:var(--red)">Red Flags (marque se ocorreu)</div>
+      <div class="redflags" id="rf-wrap"></div>
+    </div>
+    <div class="card g">
+      <div class="card-label">Questionário do site</div>
+      <div class="ti-field"><label>Resultado do safezonequest</label><select id="c-quest"><option value="">Não feito ainda</option><option>Aprovado — boas respostas</option><option>Parcial — pontos de atenção</option><option>Reprovado — mentalidade ruim</option></select></div>
+    </div>
+    <div class="card b">
+      <div class="card-label">Resultado</div>
+      <div class="result-box">
+        <div class="result-total"><span id="t-total">0</span><small>/25</small></div>
+        <div class="tbar"><div class="tbar-fill" id="t-bar"></div></div>
+        <div class="sugg" id="t-sugg" style="color:var(--mut)">Preencha os critérios</div>
+        <div class="rf-warn" id="rf-warn">⚠ Red flag marcada — reavaliar, provável Comunidade ou Reprovado</div>
+      </div>
+      <div class="ti-field" style="margin-top:16px"><label>Veredicto final (decisão da staff)</label>
+        <select id="c-veredicto">
+          <option value="">— Selecionar —</option>
+          <option>Aprovado — PRIME</option>
+          <option>Aprovado — Academy · Omega</option>
+          <option>Aprovado — Academy · Alpha</option>
+          <option>Aprovado — Academy · Rising</option>
+          <option>Em Observação — Comunidade</option>
+          <option>Reprovado</option>
+        </select>
+      </div>
+      <div class="ti-field" style="margin-top:12px"><label>Observações gerais</label><textarea id="c-obs" rows="3" placeholder="Pontos fortes, fracos, contexto do teste..."></textarea></div>
+      <button class="btn btn-p" onclick="genReport()">Gerar Relatório</button>
+      <button class="btn btn-s" onclick="clearFicha()">Limpar</button>
+      <div class="report-out" id="report-out"></div>
+    </div>
+  </section>
+
+  <!-- CONVERSA -->
+  <section class="section" id="section-conversa">
+    <div class="ph"><div class="tag">Etapa 05</div><h2>Conversa <span>Final</span></h2><p>Aplicar somente se a jogabilidade agradou. Foca em atitude, maturidade e fit com a org.</p></div>
+    <div class="card b"><div class="card-label">Bloco 1 — Perfil e Motivação</div>
+      <ul class="k">
+        <li><b>"Por que você quer entrar na SafeZone especificamente?"</b> — Fraca: "quero evoluir", "achei legal". Forte: menciona estrutura, coach, desenvolvimento — mostra que pesquisou.</li>
+        <li><b>"O que te fez escolher essa função?"</b> — Revela maturidade. Escolher por impacto coletivo ≠ escolher porque não sabia jogar de duelista.</li>
+        <li><b>"Qual o maior erro que você cometeu num jogo recente?"</b> — Elimina ego. Red flag: não responde ou culpa o time. Positivo: responde com clareza e já sabe o que faria diferente.</li>
+      </ul>
+    </div>
+    <div class="card c"><div class="card-label">Bloco 2 — Conhecimento Técnico</div>
+      <ul class="k">
+        <li><b>"Você joga de qual agente? Por que esse e não outro?"</b> — Quem conhece a função explica a filosofia do agente. Resposta vaga = só jogou o que estava na meta.</li>
+        <li><b>"Me explica como você pensa num round de ataque, do início à execução."</b> — A mais importante. Quer ouvir: leitura de info, timing de util, coordenação. "Rushamos" / "entro junto" = leitura baixa.</li>
+        <li><b>"Em qual mapa se sente mais confortável e por quê?"</b> — Resposta com linhas de smoke, setups ou geometria = domínio técnico real.</li>
+      </ul>
+    </div>
+    <div class="card gr"><div class="card-label">Bloco 3 — Comprometimento e Fit</div>
+      <ul class="k">
+        <li><b>"O que você precisa melhorar pra subir de elo?"</b> — Autoconsciência é tudo. Red flag: "nada, só preciso de time bom." Mentalidade de atleta responde com clareza.</li>
+        <li><b>"Como reage quando o coach aponta um erro seu?"</b> — Quer ouvir: "aceito, prefiro saber do que repetir". Defensividade é red flag.</li>
+        <li><b>"Consegue manter presença nos treinos e aulas semanais?"</b> — Define se entra na Academy ou fica na Comunidade.</li>
+      </ul>
+    </div>
+    <div class="card g"><div class="card-label">Frase de Fechamento</div>
+      <p class="tx">"A SafeZone não é só um time pra jogar ranked. É uma estrutura séria com coach, treinos e cobrança real. Você tá pronto pra isso?"</p>
+      <p class="tx" style="color:var(--mut);font-size:11.5px">A reação a essa frase diz mais do que qualquer resposta técnica.</p>
+    </div>
+  </section>
+
+  <!-- ONBOARDING -->
+  <section class="section" id="section-onboarding">
+    <div class="ph"><div class="tag">Etapa 06</div><h2>Onboarding do <span>Aprovado</span></h2><p>O que fazer quando o candidato é aprovado e confirma a vaga. É o elo que conecta o recrutamento ao resto do sistema.</p></div>
+    <div class="card gr"><div class="card-label">Checklist de Entrada</div>
+      <div class="ob"><input type="checkbox"><div class="obt"><b>1º pagamento confirmado</b> — comprovante recebido (PIX), vencimento fixado no dia 10</div></div>
+      <div class="ob"><input type="checkbox"><div class="obt"><b>Entrada no Discord</b> — cargo da divisão (Rising/Alpha/Omega/Prime) atribuído</div></div>
+      <div class="ob"><input type="checkbox"><div class="obt"><b>Adicionado ao WhatsApp</b> — grupo geral da org</div></div>
+      <div class="ob"><input type="checkbox"><div class="obt"><b>Recebeu as regras</b> — presença 75%, conduta, política de atraso</div></div>
+      <div class="ob"><input type="checkbox"><div class="obt"><b>Recebeu o calendário</b> — horários de treino da sua divisão</div></div>
+      <div class="ob"><input type="checkbox"><div class="obt"><b>Apresentado ao coach</b> — Augusto (Rising/Alpha) ou Lucas (Omega/Prime)</div></div>
+      <div class="ob"><input type="checkbox"><div class="obt"><b>Avaliação baseline agendada</b> — primeira ficha no Painel de Evolução</div></div>
+      <div class="ob"><input type="checkbox"><div class="obt"><b>Lançado nas planilhas</b> — financeiro + ranking</div></div>
+      <div class="ob" style="border:none"><input type="checkbox"><div class="obt"><b>Perfil no site</b> — adicionado (se aplicável à divisão)</div></div>
+    </div>
+    <div class="card b"><div class="card-label">Menor de idade?</div>
+      <p class="tx">Se o aprovado for menor de 18, colher <b>autorização do responsável</b> antes de cobrar mensalidade. Protege a org e a família. Item inegociável.</p>
+    </div>
+  </section>
+
+  <!-- MENSAGENS: RECRUTAMENTO -->
+  <section class="section" id="section-m-recrut">
+    <div class="ph"><div class="tag">Mensagens</div><h2>Recrutamento em <span>Servidores</span></h2><p>Usar em canais de Procuro Time, servidores de Valorant BR e abordagens diretas.</p></div>
+    <div class="card b"><div class="card-label">Versão 1 — Direta</div>
+      <div class="msg blue"><button class="copy" onclick="cp(this)">COPIAR</button>SAFEZONE — VAGAS ABERTAS
+
+Se você joga Valorant e quer mais do que ranquear sozinho, isso é pra você.
+
+A SafeZone é uma organização competitiva com divisões ativas:
+ACADEMY — desenvolvimento e evolução
+PRIME — time principal, alto nível
+TALENT — gerenciamento e carreira
+
+O que você vai ter aqui:
+- Time estruturado pra jogar junto
+- Coach e aulas todos os dias
+- Treino semanal em equipe
+- Acompanhamento de evolução
+- Gincanas valendo prêmios
+- Chance de subir entre as divisões
+- Oportunidade de ser selecionado pra Talent
+
+Qualquer elo é bem-vindo. O que exigimos é comprometimento.
+Interesse? Manda DM.</div>
+    </div>
+    <div class="card c"><div class="card-label">Versão 2 — Narrativa / Identidade</div>
+      <div class="msg"><button class="copy" onclick="cp(this)">COPIAR</button>A SAFEZONE está com vagas abertas — e talvez uma delas seja sua.
+
+A gente não é só um time. É uma organização construindo algo sério no Valorant BR.
+
+Divisões com vagas:
+SafeZone Academy — pra quem quer se desenvolver dentro de uma estrutura real
+SafeZone Prime — time principal, pra quem já está pronto pra competir
+SafeZone Talent — gerenciamento de carreira pra quem se destaca
+
+Aqui você não entra pra ficar parado. Entra pra:
+- Jogar em equipe de verdade
+- Coach e aulas todos os dias
+- Treino semanal em equipe
+- Evoluir com acompanhamento individual
+- Subir de divisão conforme seu desempenho
+
+Não tem requisito de elo. Tem requisito de comprometimento.
+Cansado de ranquear no escuro? Manda uma DM e a gente explica.</div>
+    </div>
+    <div class="card g"><div class="card-label">Versão 3 — Abordar post no "Procuro Time"</div>
+      <div class="msg gold"><button class="copy" onclick="cp(this)">COPIAR</button>Opa! Vi seu post no Procuro Time.
+
+Sou da SafeZone Esports — temos vagas abertas na Academy e no time Prime. Coach todo dia, treinos semanais e estrutura real.
+
+Se tiver interesse, me manda seu nick, elo e tracker que a gente marca seu teste rapidinho.</div>
+    </div>
+  </section>
+
+  <!-- RESPOSTA A INTERESSE -->
+  <section class="section" id="section-m-interesse">
+    <div class="ph"><div class="tag">Mensagens</div><h2>Resposta a <span>Interessados</span></h2><p>Quando alguém demonstra interesse. Solicita as informações necessárias para análise.</p></div>
+    <div class="card b"><div class="card-label">Mensagem Padrão</div>
+      <div class="msg blue"><button class="copy" onclick="cp(this)">COPIAR</button>Opa! Que bom que você tem interesse na SafeZone.
+
+Antes de tudo, acessa esse link — tem tudo explicado sobre como a organização funciona, as divisões e o que você vai ter acesso:
+https://safezone-team.vercel.app/
+
+Dá uma lida e me fala o que achou.
+
+Já adiantando: a SafeZone é um time semi-profissional de Valorant. As lines Academy e Prime têm mensalidade, que é o que mantém toda a estrutura — aulas diárias, torneios semanais e avaliações individuais de desempenho.
+
+Se fizer sentido pra você, a gente já marca o próximo passo.</div>
+    </div>
+  </section>
+
+  <!-- AGENDAR -->
+  <section class="section" id="section-m-agendar">
+    <div class="ph"><div class="tag">Mensagens</div><h2>Agendar <span>Teste</span></h2><p>Após análise das informações, mensagem para marcar o teste.</p></div>
+    <div class="card b"><div class="card-label">Versão 1 — Candidato escolhe</div>
+      <div class="msg blue"><button class="copy" onclick="cp(this)">COPIAR</button>Opa [NICK]! Analisamos seu perfil e está tudo certo por aqui.
+
+Qual horário fica melhor pra você pra agendarmos o teste?</div>
+    </div>
+    <div class="card c"><div class="card-label">Versão 2 — Você propõe horário</div>
+      <div class="msg"><button class="copy" onclick="cp(this)">COPIAR</button>Você topa fazer o teste [DIA] às [HORÁRIO]? Se não encaixar, me fala o melhor horário pra você.</div>
+    </div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section class="section" id="section-m-result">
+    <div class="ph"><div class="tag">Mensagens</div><h2>Resultados do <span>Teste</span></h2><p>Mensagens de aprovação, observação e reprovação para enviar após o teste.</p></div>
+    <div class="card c"><div class="card-label" style="color:var(--cyan)">Aprovado — PRIME</div>
+      <div class="msg"><button class="copy" onclick="cp(this)">COPIAR</button>Fala, @[PLAYER]!
+
+Aqui é a Bella, diretora da SafeZone. Passei pra te dar uma notícia: você foi aprovado na nossa Line Principal.
+
+Depois de avaliar seu desempenho e perfil, a comissão técnica decidiu que você tem o que a SafeZone busca.
+
+Pra confirmar a vaga, o próximo passo é a mensalidade:
+Valor: R$30,00
+PIX: (61)98260-2324
+
+A mensalidade é o que mantém toda a estrutura — aulas diárias, torneios semanais e avaliações individuais. É um time semi-profissional de verdade.
+
+Manda o comprovante aqui que eu te passo tudo: Discord, grupos do WhatsApp, horários, coach e rotina de treino.
+
+A vaga é sua. Agora é só confirmar. Bem-vindo à SafeZone.</div>
+    </div>
+    <div class="card b"><div class="card-label">Aprovado — ACADEMY</div>
+      <div class="msg blue"><button class="copy" onclick="cp(this)">COPIAR</button>Aqui é a Bella, diretora da SafeZone. Você foi aprovado para a SafeZone Academy.
+
+Ficamos satisfeitos com seu teste e acreditamos no seu potencial de desenvolvimento dentro da nossa estrutura.
+
+Pra confirmar sua entrada, o próximo passo é a mensalidade:
+Valor: R$30,00
+PIX: (61)98260-2324
+
+Dentro da Academy você terá: coach todo dia, treinos semanais, acompanhamento individual e chance de subir pro Prime.
+
+Manda o comprovante aqui que te passo todos os acessos.</div>
+    </div>
+    <div class="card g"><div class="card-label" style="color:var(--gold)">Em Observação — Comunidade</div>
+      <div class="msg gold"><button class="copy" onclick="cp(this)">COPIAR</button>Opa [NICK]!
+
+Obrigado por ter feito o teste com a gente.
+
+No momento, não temos uma vaga nas divisões competitivas que encaixe no seu perfil — mas isso não fecha nenhuma porta.
+
+A SafeZone tem uma Comunidade aberta e gratuita onde você pode entrar, participar dos eventos e sorteios, acompanhar a org por dentro e fazer novos tryouts quando surgirem vagas.
+
+É uma forma de continuar conectado e evoluir junto com a gente até o momento certo chegar.
+
+Topa entrar na Comunidade?</div>
+    </div>
+    <div class="card r"><div class="card-label" style="color:var(--red)">Reprovado</div>
+      <div class="msg red"><button class="copy" onclick="cp(this)">COPIAR</button>Opa [NICK]! Obrigado pela disposição em fazer o teste.
+
+Após a avaliação, nesse momento o seu perfil não se encaixa no que buscamos para as nossas divisões.
+
+Continua evoluindo — o Valorant recompensa quem é consistente. Se quiser tentar de novo no futuro, a porta da SafeZone vai estar aberta.
+
+Valeu e boa sorte.</div>
+    </div>
+  </section>
+
+  <!-- PLANOS -->
+  <section class="section" id="section-m-planos">
+    <div class="ph"><div class="tag">Mensagens</div><h2>Planos & <span>Mensalidade</span></h2><p>Enviar após aprovação. Apresenta a estrutura completa sem parecer cobrança.</p></div>
+    <div class="card b"><div class="card-label">Mensagem Completa Pós-Aprovação</div>
+      <div class="msg blue"><button class="copy" onclick="cp(this)">COPIAR</button>Opa! Bem-vindo à SafeZone.
+
+Antes de te colocar no servidor, deixa eu te explicar como a organização funciona — porque a SafeZone não é só um time, é uma estrutura pensada pra quem quer crescer de verdade.
+
+COMUNIDADE — Gratuito
+Acesso ao servidor, sorteios e eventos abertos. Pra quem quer fazer parte sem compromisso competitivo.
+
+ACADEMY — R$30/mês
+- Participação em time Premier
+- Aula com coach todos os dias
+- Treino semanal em equipe
+- Avaliação e acompanhamento individual
+- Gincanas valendo prêmios
+- Conteúdos e bastidores da org
+- Perfil no site oficial
+- Rota clara pra subir pro Prime
+
+PRIME — R$30/mês
+- Time principal da SafeZone
+- Treinos organizados e scrims semanais
+- Feedback técnico e VOD review
+- Ranking interno
+- Campeonatos oficiais
+- Possibilidade de entrada na SafeZone Talent
+
+Por que existe mensalidade?
+Não é pagar pra jogar. É o que viabiliza toda a estrutura — coach diário, organização, plataforma e tudo que diferencia a SafeZone de um grupo comum de Discord. Vencimento todo dia 10.
+
+Quem entra com mensalidade tem acesso completo. Quem ainda não quer o compromisso começa pela Comunidade, sem custo.
+
+Qual opção faz mais sentido pra você agora?</div>
+    </div>
+  </section>
+
+  </div>
+</div>
+
+<script>
+function show(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  el.classList.add('active');window.scrollTo(0,0);
+}
+function cp(btn){
+  const box=btn.parentElement;const txt=box.childNodes;let s='';
+  box.querySelectorAll('button').forEach(b=>b.style.display='none');
+  s=box.innerText.trim();
+  box.querySelectorAll('button').forEach(b=>b.style.display='');
+  navigator.clipboard.writeText(s).then(()=>{const o=btn.textContent;btn.textContent='COPIADO';setTimeout(()=>btn.textContent=o,1500);});
+}
+
+// ---- FICHA ----
+const CRIT=[
+ {id:'mecanica',n:'Mecânica & Mira',d:'Qualidade da mira, crosshair placement, consistência nos 1v1.'},
+ {id:'visao',n:'Visão de Jogo',d:'Leitura de rounds, posicionamento, decisão nos momentos críticos.'},
+ {id:'comunicacao',n:'Comunicação',d:'Qualidade e timing das calls, info repassada ao time.'},
+ {id:'funcao',n:'Domínio da Função',d:'Uso de utilitário, execução do papel, leitura da função.'},
+ {id:'atitude',n:'Atitude & Comprometimento',d:'Comportamento, receptividade a feedback, interesse no projeto.'}
+];
+const RFLAGS=['Util desperdiçada no eco','Smokeia pra si mesmo','Morre sozinho avançado','Silêncio total na call','Chat tóxico / tilt','Não aceita feedback'];
+let scores={};CRIT.forEach(c=>scores[c.id]=0);
+
+function buildCrit(){
+  const w=document.getElementById('crit-wrap');
+  w.innerHTML=CRIT.map(c=>`<div class="crit">
+    <div class="crit-top"><span class="crit-name">${c.n}</span><span class="crit-val" id="cv-${c.id}">0/5</span></div>
+    <div class="crit-desc">${c.d}</div>
+    <div class="dots">${[1,2,3,4,5].map(v=>`<div class="dot" data-c="${c.id}" data-v="${v}" onclick="setScore('${c.id}',${v})">${v}</div>`).join('')}</div>
+  </div>`).join('');
+  document.getElementById('rf-wrap').innerHTML=RFLAGS.map((f,i)=>`<label class="rf"><input type="checkbox" class="rfchk" onchange="updateTotal()"> ${f}</label>`).join('');
+}
+function setScore(id,v){
+  scores[id]=v;
+  document.querySelectorAll(`.dot[data-c="${id}"]`).forEach(d=>d.classList.toggle('on',+d.dataset.v<=v));
+  document.getElementById('cv-'+id).textContent=v+'/5';
+  updateTotal();
+}
+function updateTotal(){
+  const total=Object.values(scores).reduce((a,b)=>a+b,0);
+  const allScored=Object.values(scores).every(s=>s>0);
+  document.getElementById('t-total').textContent=total;
+  document.getElementById('t-bar').style.width=(total/25*100)+'%';
+  const anyRf=[...document.querySelectorAll('.rfchk')].some(c=>c.checked);
+  document.getElementById('rf-warn').style.display=anyRf?'block':'none';
+  const el=document.getElementById('t-sugg');
+  if(!allScored){el.textContent='Preencha os 5 critérios';el.style.color='var(--mut)';return;}
+  let s,col;
+  if(anyRf||total<12){s='Sugestão: Comunidade / Observação';col='var(--gold)';}
+  else if(total<16){s='Sugestão: Academy · RISING';col='var(--azul)';}
+  else if(total<20){s='Sugestão: Academy · ALPHA';col='var(--azul)';}
+  else if(total<23){s='Sugestão: Academy · OMEGA';col='var(--cyan)';}
+  else{s='Sugestão: PRIME';col='var(--cyan)';}
+  el.textContent=s;el.style.color=col;
+}
+function genReport(){
+  const g=id=>document.getElementById(id).value||'—';
+  const rfs=[...document.querySelectorAll('.rfchk')].map((c,i)=>c.checked?RFLAGS[i]:null).filter(Boolean);
+  const total=Object.values(scores).reduce((a,b)=>a+b,0);
+  const txt=
+`RELATÓRIO DE TRYOUT — SAFEZONE
+Candidato: ${g('c-nick')}   |   Elo: ${g('c-elo')}   |   Função: ${g('c-func')}
+Avaliado por: ${g('c-aval')}
+
+NOTAS (de 1 a 5):
+- Mecânica & Mira: ${scores.mecanica}/5
+- Visão de Jogo: ${scores.visao}/5
+- Comunicação: ${scores.comunicacao}/5
+- Domínio da Função: ${scores.funcao}/5
+- Atitude & Comprometimento: ${scores.atitude}/5
+PONTUAÇÃO TOTAL: ${total}/25
+
+Questionário (site): ${g('c-quest')}
+Red flags: ${rfs.length?rfs.join(', '):'nenhuma'}
+
+VEREDICTO FINAL: ${g('c-veredicto')}
+
+Observações:
+${g('c-obs')}`;
+  const out=document.getElementById('report-out');
+  out.textContent=txt;out.style.display='block';
+  navigator.clipboard&&navigator.clipboard.writeText(txt);
+}
+function clearFicha(){
+  CRIT.forEach(c=>scores[c.id]=0);
+  ['c-nick','c-elo','c-func','c-aval','c-quest','c-veredicto','c-obs'].forEach(id=>document.getElementById(id).value='');
+  buildCrit();updateTotal();document.getElementById('report-out').style.display='none';
+}
+buildCrit();updateTotal();
+</script>
+</body>
+</html>
